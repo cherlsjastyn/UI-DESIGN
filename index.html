@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Interactive Admin/User Dashboard — LAN Server (Demo)</title>
+  <style>
+  /* Embedded styles (based on previous styles.css) */
+:root{ --bg:#0f1724; --panel:#0b1220; --muted:#9aa4b2; --accent:#3b82f6; --accent-2:#06b6d4; --success:#16a34a; --danger:#ef4444; --glass:rgba(255,255,255,0.04); --radius:12px; --max-width:1200px; --gap:18px; --card-padding:18px; font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; color-scheme: dark;}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background: linear-gradient(180deg,#071025 0%, #081426 40%, #071733 100%);color: #e6eef8;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;padding:30px;display:flex;justify-content:center;font-size:14px}
+.app{width:100%;max-width:var(--max-width);display:grid;grid-template-columns:260px 1fr;gap:var(--gap);align-items:start}
+.sidebar{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.015));border-radius:var(--radius);padding:18px;min-height:620px;box-shadow: 0 6px 18px rgba(2,6,23,0.65), inset 0 1px 0 rgba(255,255,255,0.02)}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+.logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow: 0 6px 18px rgba(59,130,246,0.12)}
+.brand h1{font-size:16px;margin:0}
+.sidebar nav{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.nav-item{display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;color:var(--muted);text-decoration:none;transition:all .16s ease;cursor:pointer}
+.nav-item:hover{background:var(--glass); color: #eaf4ff}
+.nav-item.active{background:linear-gradient(90deg, rgba(59,130,246,0.14), rgba(6,182,212,0.06)); color: #fff}
+.main{display:flex;flex-direction:column;gap:var(--gap)}
+.topbar{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.search{background:var(--panel);padding:10px 12px;border-radius:10px;min-width:260px;display:flex;gap:8px;align-items:center;color:var(--muted)}
+.search input{border:0;background:transparent;outline:none;color:inherit;width:100%}
+.user-block{display:flex;gap:12px;align-items:center}
+.avatar{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#2b6cb0,#0ea5a4);display:flex;align-items:center;justify-content:center;font-weight:700}
+.badge{background:rgba(255,255,255,0.06);padding:8px 10px;border-radius:10px;color:var(--muted);font-weight:600}
+.grid{display:grid;grid-template-columns: repeat(3, 1fr);gap:var(--gap)}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:var(--radius);padding:var(--card-padding);box-shadow: 0 6px 18px rgba(2,6,23,0.6);min-height:120px}
+.card h3{margin:0 0 8px 0;font-size:13px;color:var(--muted)}
+.kpi{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:700}
+.row{display:grid;grid-template-columns: 2fr 1fr;gap:var(--gap)}
+.table{width:100%;border-collapse:collapse;margin-top:8px}
+.table thead tr th{text-align:left;padding:10px 12px;color:var(--muted);font-size:12px;font-weight:700;border-bottom:1px solid rgba(255,255,255,0.03)}
+.table tbody tr td{padding:12px;border-bottom:1px dashed rgba(255,255,255,0.03)}
+.table tbody tr:hover td{background:rgba(255,255,255,0.01)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;border:0;background:var(--accent);color:white;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);font-weight:600}
+.btn.warn{background:var(--danger)}
+.btn.success{background:var(--success)}
+.form-row{display:flex;gap:8px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.field label{font-size:12px;color:var(--muted)}
+.field input, .field select, .field textarea{padding:10px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:inherit;outline:none}
+.field textarea{min-height:110px;resize:vertical}
+.small{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.02);font-weight:600;color:var(--muted)}
+.modal{position:fixed;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,0.6);z-index:999;}
+.modal .dialog{width:700px;max-width:95%;background:var(--panel);border-radius:12px;padding:18px}
+.row-cols{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.list{display:flex;flex-direction:column;gap:8px}
+.lab-list{display:flex;flex-wrap:wrap;gap:10px}
+.lab-card{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.02);cursor:pointer}
+.comp-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.comp{padding:8px;border-radius:8px;background:rgba(255,255,255,0.02);text-align:center;cursor:pointer}
+.status-on{background:linear-gradient(90deg, rgba(16,185,129,0.08), rgba(16,185,129,0.02));border:1px solid rgba(16,185,129,0.12)}
+.status-off{background:linear-gradient(90deg, rgba(239,68,68,0.04), rgba(239,68,68,0.02));border:1px solid rgba(239,68,68,0.08)}
+.status-locked{box-shadow:inset 0 0 0 2px rgba(255,215,0,0.02)}
+.controls{display:flex;gap:8px;justify-content:center;margin-top:8px}
+@media (max-width:1000px){.app{grid-template-columns:1fr;padding:18px}.grid{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}}
+@media (max-width:640px){.grid{grid-template-columns:1fr}.sidebar{display:none}}
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Admin interactive dashboard">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <div class="logo">CEC</div>
+        <div>
+          <h1>Cebu Eastern College</h1>
+          <div class="small">LAN Server Admin</div>
+        </div>
+      </div>
+
+      <nav>
+        <div class="nav-item active" data-panel="dashboard">Dashboard</div>
+        <div class="nav-item" data-panel="users">Users</div>
+        <div class="nav-item" data-panel="computers">Computers</div>
+        <div class="nav-item" data-panel="logs">Logs</div>
+        <div class="nav-item" data-panel="settings">Settings</div>
+      </nav>
+
+      <hr style="margin:14px 0;border:none;border-top:1px solid rgba(255,255,255,0.02)">
+
+      <div>
+        <div class="small" style="margin-bottom:8px">Security tools</div>
+        <div style="display:flex;gap:8px;flex-direction:column">
+          <button id="runScanBtn" class="btn">Run scan</button>
+          <button id="pushUpdateBtn" class="btn ghost">Push update</button>
+          <button id="exportCsvBtn" class="btn ghost">Export CSV</button>
+        </div>
+      </div>
+
+      <hr style="margin:14px 0;border:none;border-top:1px solid rgba(255,255,255,0.02)">
+
+      <div style="margin-top:8px">
+        <div class="small">Admin</div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+          <div id="adminAvatar" class="avatar" style="cursor:pointer">M</div>
+          <div style="flex:1">
+            <div style="font-weight:700">Maria (admin)</div>
+            <div class="small">Last active: 2025-10-15</div>
+          </div>
+          <button id="logoutBtn" class="btn ghost">Logout</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar card">
+        <div style="display:flex;gap:12px;align-items:center">
+          <div class="search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <input id="globalSearch" placeholder="Search users, computers, IP, logs..." aria-label="Search"/>
+          </div>
+          <div class="badge small">RBAC: Admin</div>
+        </div>
+
+        <div class="user-block">
+          <div class="small" style="text-align:right">
+            <div style="font-weight:700">Admin — Maria</div>
+            <div class="small">Last active: 2025-10-15</div>
+          </div>
+          <div class="avatar">M</div>
+        </div>
+      </div>
+
+      <!-- Panels -->
+      <section id="panel-dashboard" class="card panel">
+        <h2 style="margin:0 0 8px 0">Dashboard</h2>
+        <div class="small">Overview and quick actions</div>
+        <div class="grid" style="margin-top:12px">
+          <div class="card"><h3>Active Sessions</h3><div class="kpi" id="kpiSessions">—</div></div>
+          <div class="card"><h3>Reported Issues</h3><div class="kpi" id="kpiIssues">—</div></div>
+          <div class="card"><h3>Threat Alerts</h3><div class="kpi" id="kpiAlerts">—</div></div>
+        </div>
+      </section>
+
+      <section id="panel-users" class="card panel" style="display:none">
+        <h2 style="margin:0 0 8px 0">Users</h2>
+        <div class="small">Click a user to edit or lock/unlock accounts</div>
+
+        <table class="table" id="usersTable" style="margin-top:12px">
+          <thead>
+            <tr><th>User</th><th>Role</th><th>Last Login</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+          <button id="addUserBtn" class="btn">Add user</button>
+        </div>
+      </section>
+
+      <section id="panel-computers" class="card panel" style="display:none">
+        <h2 style="margin:0 0 8px 0">Computers</h2>
+        <div class="small">Select a laboratory to manage its computers</div>
+
+        <div id="labsView" style="margin-top:12px">
+          <div class="lab-list" id="labList"></div>
+        </div>
+
+        <div id="computersView" style="display:none;margin-top:12px">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+            <button id="backToLabs" class="btn ghost">← Back to labs</button>
+            <div class="small" id="currentLabTitle"></div>
+            <div style="margin-left:auto">Selected: <span id="selectedCount">0</span></div>
+            <button id="bulkOn" class="btn">Power On</button>
+            <button id="bulkOff" class="btn warn">Power Off</button>
+          </div>
+
+          <div id="computersGrid" class="comp-grid"></div>
+
+          <div class="controls">
+            <button id="lockSelected" class="btn ghost">Lock</button>
+            <button id="unlockSelected" class="btn">Unlock</button>
+            <button id="quarantineSelected" class="btn warn">Quarantine</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-logs" class="card panel" style="display:none">
+        <h2 style="margin:0 0 8px 0">Logs</h2>
+        <div class="small">Authentication and issue logs</div>
+
+        <table class="table" id="logsTable" style="margin-top:12px">
+          <thead><tr><th>Time</th><th>Event</th><th>User/Host</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <section id="panel-settings" class="card panel" style="display:none">
+        <h2 style="margin:0 0 8px 0">Settings</h2>
+        <div class="small">Security settings (toggle enable/disable)</div>
+
+        <div style="margin-top:12px">
+          <div class="field">
+            <label>Require 2FA for administrators</label>
+            <div style="display:flex;gap:8px">
+              <button id="enable2fa" class="btn">Enable</button>
+              <button id="disable2fa" class="btn ghost">Disable</button>
+            </div>
+            <div class="small" style="margin-top:8px">When enabled, admins must use password + 2FA (TOTP or SMS).</div>
+          </div>
+
+          <div class="field">
+            <label>Auto-logout timeout</label>
+            <select id="autoLogout">
+              <option>5 minutes</option>
+              <option selected>15 minutes</option>
+              <option>30 minutes</option>
+              <option>1 hour</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <footer style="text-align:right;color:var(--muted);font-size:13px;padding:6px 4px">© Cebu Eastern College — LAN Server Dashboard (Demo)</footer>
+
+    </main>
+  </div>
+
+  <!-- Modals (hidden by default) -->
+  <div id="modal" class="modal" style="display:none">
+    <div class="dialog" role="dialog" aria-modal="true">
+      <div id="modalContent"></div>
+      <div style="text-align:right;margin-top:12px"><button id="closeModal" class="btn ghost">Close</button></div>
+    </div>
+  </div>
+
+  <script>
+  // Mock data
+  const users = [
+    {id:1,name:'Jose Santos',role:'Student',lastLogin:'2025-10-16 14:21',status:'active',twofa:true},
+    {id:2,name:'Anne Lee',role:'Instructor',lastLogin:'2025-10-16 11:03',status:'active',twofa:false},
+    {id:3,name:'Mark Dela',role:'Student',lastLogin:'2025-10-10 09:55',status:'locked',twofa:false},
+    {id:4,name:'Maria Admin',role:'Admin',lastLogin:'2025-10-16 09:00',status:'active',twofa:true}
+  ];
+
+  const logs = [
+    {time:'2025-10-16 14:12', event:'Failed login', actor:'mark@pc-07'},
+    {time:'2025-10-16 13:54', event:'Issue reported', actor:'anne@pc-02'},
+    {time:'2025-10-16 11:01', event:'2FA enabled', actor:'maria (admin)'}
+  ];
+
+  // Labs and computers (6 labs, each with 50 comps)
+  const labs = Array.from({length:6}, (_,i)=>({id:i+1,name:`Laboratory ${i+1}`}));
+  const computersByLab = {};
+  labs.forEach(l=>{
+    const comps = Array.from({length:50}, (_,i)=>({
+      id: i+1,
+      host:`pc-${String(i+1).padStart(2,'0')}`,
+      ip:`192.168.${l.id}.${100+i+1}`,
+      user: Math.random()>0.6?['jose','anne','mark'][Math.floor(Math.random()*3)]:null,
+      status: Math.random()>0.2 ? 'on' : 'off',
+      locked: Math.random()>0.9
+    }));
+    computersByLab[l.id]=comps;
+  });
+
+  // UI helpers
+  const panels = document.querySelectorAll('.nav-item');
+  panels.forEach(item=>item.addEventListener('click', ()=>{
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    item.classList.add('active');
+    showPanel(item.dataset.panel);
+  }));
+
+  function showPanel(name){
+    document.querySelectorAll('.panel').forEach(p=>p.style.display='none');
+    const el = document.getElementById('panel-'+name);
+    if(el) el.style.display='block';
+    // special: when showing computers, render labs
+    if(name==='computers') renderLabs();
+  }
+
+  // Render users table
+  function renderUsers(){
+    const tbody = document.querySelector('#usersTable tbody');
+    tbody.innerHTML='';
+    users.forEach(u=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="user-link" data-id="${u.id}" style="cursor:pointer;color:#dbeafe">${u.name}</td>
+        <td>${u.role}</td>
+        <td>${u.lastLogin}</td>
+        <td><span class="tag" data-id="tag-${u.id}">${u.status}</span></td>
+        <td>
+          <button class="btn ghost edit-user" data-id="${u.id}">Edit</button>
+          <button class="btn ${u.status==='locked'?'':'ghost'} lock-toggle" data-id="${u.id}">${u.status==='locked'?'Unlock':'Lock'}</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    // add listeners
+    document.querySelectorAll('.edit-user').forEach(b=>b.addEventListener('click', e=>openEditUser(e.target.dataset.id)));
+    document.querySelectorAll('.lock-toggle').forEach(b=>b.addEventListener('click', e=>toggleLock(parseInt(e.target.dataset.id))));
+    document.querySelectorAll('.user-link').forEach(td=>td.addEventListener('click', e=>openEditUser(e.target.dataset.id)));
+  }
+
+  function openEditUser(id){
+    const user = users.find(u=>u.id==id);
+    if(!user) return;
+    showModal(`
+      <h3>Edit user — ${user.name}</h3>
+      <div class="field"><label>Name</label><input id="editName" value="${user.name}" /></div>
+      <div class="field"><label>Role</label><select id="editRole"><option ${user.role==='Student'?'selected':''}>Student</option><option ${user.role==='Instructor'?'selected':''}>Instructor</option><option ${user.role==='Admin'?'selected':''}>Admin</option></select></div>
+      <div class="field"><label>Status</label><select id="editStatus"><option ${user.status==='active'?'selected':''}>active</option><option ${user.status==='locked'?'selected':''}>locked</option></select></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button id="saveUser" class="btn">Save</button><button id="delUser" class="btn warn">Delete</button></div>
+    `);
+
+    document.getElementById('saveUser').addEventListener('click', ()=>{
+      user.name = document.getElementById('editName').value;
+      user.role = document.getElementById('editRole').value;
+      user.status = document.getElementById('editStatus').value;
+      closeModal(); renderUsers(); addLog(`${user.name} (admin) edited user ${user.id}`);
+    });
+    document.getElementById('delUser').addEventListener('click', ()=>{
+      if(confirm('Delete this user?')){
+        const idx = users.findIndex(x=>x.id==user.id); users.splice(idx,1); closeModal(); renderUsers(); addLog(`Deleted user ${user.name}`);
+      }
+    });
+  }
+
+  function toggleLock(id){
+    const u = users.find(x=>x.id==id); if(!u) return;
+    u.status = u.status==='locked' ? 'active' : 'locked';
+    renderUsers(); addLog(`${u.name} ${u.status==='locked'?'locked':'unlocked'}`);
+  }
+
+  // Logs
+  function renderLogs(){
+    const tbody = document.querySelector('#logsTable tbody'); tbody.innerHTML='';
+    logs.slice().reverse().forEach(l=>{
+      const tr = document.createElement('tr'); tr.innerHTML = `<td>${l.time}</td><td>${l.event}</td><td>${l.actor}</td>`; tbody.appendChild(tr);
+    });
+  }
+
+  function addLog(msg){
+    const now = new Date().toISOString().replace('T',' ').slice(0,19);
+    logs.push({time:now,event:msg,actor:'system'});
+    renderLogs();
+  }
+
+  // Settings toggles
+  document.getElementById('enable2fa').addEventListener('click', ()=>{ addLog('2FA enabled for admins'); alert('2FA enabled (demo)'); });
+  document.getElementById('disable2fa').addEventListener('click', ()=>{ addLog('2FA disabled for admins'); alert('2FA disabled (demo)'); });
+
+  // Run scan / push update / export csv demo
+  document.getElementById('runScanBtn').addEventListener('click', ()=>{ addLog('Run scan initiated'); alert('Scan started — this is a demo (no real scanning)'); });
+  document.getElementById('pushUpdateBtn').addEventListener('click', ()=>{ addLog('Push update triggered'); alert('Push update initiated — demo only'); });
+  document.getElementById('exportCsvBtn').addEventListener('click', ()=>{ exportUsersCSV(); });
+
+  function exportUsersCSV(){
+    const header = ['Username,Role,Last Login,Status'];
+    const rows = users.map(u=>`${u.name},${u.role},${u.lastLogin},${u.status}`);
+    const csv = header.concat(rows).join('\n');
+    const blob = new Blob([csv],{type:'text/csv'}); const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download = `users_report_${new Date().toISOString().slice(0,10)}.csv`; a.click(); URL.revokeObjectURL(url);
+    addLog('Exported users CSV');
+  }
+
+  // Labs & computers rendering
+  function renderLabs(){
+    document.getElementById('computersView').style.display='none';
+    const list = document.getElementById('labList'); list.innerHTML='';
+    labs.forEach(l=>{
+      const div = document.createElement('div'); div.className='lab-card'; div.textContent = `${l.name}`; div.dataset.id = l.id;
+      div.addEventListener('click', ()=>openLab(l.id)); list.appendChild(div);
+    });
+  }
+
+  let currentLabId = null;
+  const selectedSet = new Set();
+
+  function openLab(id){
+    currentLabId = id; selectedSet.clear();
+    document.getElementById('labsView').style.display='none';
+    document.getElementById('computersView').style.display='block';
+    document.getElementById('currentLabTitle').textContent = labs.find(x=>x.id==id).name;
+    renderComputers();
+  }
+
+  document.getElementById('backToLabs').addEventListener('click', ()=>{ document.getElementById('computersView').style.display='none'; document.getElementById('labsView').style.display='block'; currentLabId=null; });
+
+  function renderComputers(){
+    const grid = document.getElementById('computersGrid'); grid.innerHTML='';
+    const comps = computersByLab[currentLabId];
+    comps.forEach(c=>{
+      const div = document.createElement('div'); div.className='comp '+(c.status==='on'?'status-on':'status-off')+(c.locked?' status-locked':'');
+      div.dataset.id = c.id;
+      div.innerHTML = `<div style="font-weight:700">${c.host}</div><div class="small">${c.ip}</div><div class="small">${c.user||'—'}</div><div class="small">${c.status.toUpperCase()}</div>`;
+      div.addEventListener('click', ()=>toggleSelectComputer(c.id));
+      grid.appendChild(div);
+    });
+    updateSelectedCount();
+  }
+
+  function toggleSelectComputer(compId){
+    const comps = computersByLab[currentLabId]; const c = comps.find(x=>x.id==compId);
+    if(!c) return;
+    if(selectedSet.has(compId)) selectedSet.delete(compId); else selectedSet.add(compId);
+    // visual selection
+    const el = document.querySelector(`.comp[data-id='${compId}']`);
+    if(el) el.style.outline = selectedSet.has(compId)?'2px solid rgba(59,130,246,0.6)':'';
+    updateSelectedCount();
+  }
+
+  function updateSelectedCount(){ document.getElementById('selectedCount').textContent = selectedSet.size; }
+
+  // Bulk actions
+  document.getElementById('bulkOn').addEventListener('click', ()=>bulkPower('on'));
+  document.getElementById('bulkOff').addEventListener('click', ()=>bulkPower('off'));
+  document.getElementById('lockSelected').addEventListener('click', ()=>bulkLock(true));
+  document.getElementById('unlockSelected').addEventListener('click', ()=>bulkLock(false));
+  document.getElementById('quarantineSelected').addEventListener('click', ()=>bulkQuarantine());
+
+  function bulkPower(action){ if(!currentLabId) return; const comps = computersByLab[currentLabId]; selectedSet.forEach(id=>{ const c = comps.find(x=>x.id==id); if(c){ c.status = action; addLog(`${action==='on'?'Powered on':'Powered off'} ${c.host}`); } }); renderComputers(); }
+  function bulkLock(lock){ if(!currentLabId) return; const comps = computersByLab[currentLabId]; selectedSet.forEach(id=>{ const c = comps.find(x=>x.id==id); if(c){ c.locked = lock; addLog(`${lock?'Locked':'Unlocked'} ${c.host}`); } }); renderComputers(); }
+  function bulkQuarantine(){ if(!currentLabId) return; const comps = computersByLab[currentLabId]; selectedSet.forEach(id=>{ const c = comps.find(x=>x.id==id); if(c){ c.status = 'off'; addLog(`Quarantined ${c.host}`); } }); renderComputers(); }
+
+  // Admin profile modal
+  document.getElementById('adminAvatar').addEventListener('click', ()=>{
+    showModal(`
+      <h3>Admin profile — Maria</h3>
+      <div class="field"><label>Name</label><input id="profileName" value="Maria Admin" /></div>
+      <div class="field"><label>Email</label><input id="profileEmail" value="maria@cec.edu.ph" /></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button id="saveProfile" class="btn">Save</button></div>
+    `);
+    document.getElementById('saveProfile').addEventListener('click', ()=>{ addLog('Admin profile updated'); alert('Profile saved (demo)'); closeModal(); });
+  });
+
+  // modal helpers
+  function showModal(html){ document.getElementById('modalContent').innerHTML = html; document.getElementById('modal').style.display='flex'; }
+  function closeModal(){ document.getElementById('modal').style.display='none'; document.getElementById('modalContent').innerHTML=''; }
+  document.getElementById('closeModal').addEventListener('click', closeModal);
+
+  // basic search
+  document.getElementById('globalSearch').addEventListener('input', (e)=>{
+    const q = e.target.value.toLowerCase(); if(!q){ renderUsers(); renderLogs(); return; }
+    // quick filter users by name
+    const tbody = document.querySelector('#usersTable tbody'); tbody.innerHTML='';
+    users.filter(u=>u.name.toLowerCase().includes(q)).forEach(u=>{
+      const tr = document.createElement('tr'); tr.innerHTML = `<td>${u.name}</td><td>${u.role}</td><td>${u.lastLogin}</td><td>${u.status}</td><td></td>`; tbody.appendChild(tr);
+    });
+  });
+
+  // Initialize
+  renderUsers(); renderLogs(); showPanel('dashboard');
+
+  // Prevent accidental text selection on double-click for demo tiles
+  document.querySelectorAll('.comp').forEach(n=>n.onselectstart = ()=>false);
+  </script>
+</body>
+</html>
